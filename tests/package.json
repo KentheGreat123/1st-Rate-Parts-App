@@ -1,0 +1,14 @@
+{
+  "name": "hq-local-checks",
+  "private": true,
+  "scripts": {
+    "test": "node inventory.cjs && node security.cjs && node update.cjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "playwright-core": "1.66.1"
+  }
+}

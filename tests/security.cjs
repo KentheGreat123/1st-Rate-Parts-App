@@ -67,6 +67,7 @@ async function run(){
  }
  await exec('reset role')
  assert.equal(await value('select qty from parts_hq.stock'),6)
+ await require('./stock.cjs')({exec,value,call,id,change})
  await db.close()
  console.log('Passed migration twice, 22 table ACLs, stock, catalog, gates, invitations, roles, private threads and releases')
 }
