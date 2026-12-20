@@ -16,6 +16,8 @@
   "src/shared/normalize.js",
   "src/inventory/selection.js",
   "src/shared/permissions.js",
+  "src/inventory/scan-queue.js",
+  "src/inventory/scan.js",
   "src/inventory/stock.js",
   "src/inventory/csv.js",
   "src/inventory/import.js",

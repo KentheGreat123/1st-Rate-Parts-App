@@ -2,7 +2,7 @@
   "name": "hq-local-checks",
   "private": true,
   "scripts": {
-    "test": "node inventory.cjs && node security.cjs && node update.cjs && node phase3.mjs && node manual-ui.cjs && node phase4.mjs && node field-ui.cjs"
+    "test": "node inventory.cjs && node security.cjs && node update.cjs && node phase3.mjs && node manual-ui.cjs && node phase4.mjs && node field-ui.cjs && node scan-ui.cjs"
   },
   "engines": {
     "node": ">=24"

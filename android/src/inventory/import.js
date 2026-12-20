@@ -113,17 +113,18 @@ function reviewCsv(rows){
   if(!list.length)return
   const saved=document.createDocumentFragment()
   while(sheet.firstChild)saved.append(sheet.firstChild)
-  paint('<h2>Confirm inventory changes</h2><p>Only shared inventory and Activity will change.</p><div style="max-height:45vh;overflow:auto">'+list.map(x=>'<article class="csvCard"><strong>'+esc(x.sku)+' · '+esc(x.location)+'</strong><small>'+esc(x.description)+'</small><b>'+(x.version?x.before:'New')+' → '+(x.before+x.delta)+'</b></article>').join('')+'</div><p id="csvError" role="alert"></p><button class="primary" id="csvSave">Save '+list.length+' to inventory</button><button class="link" id="csvEdit">Edit choices</button>')
+  paint('<h2>Confirm inventory changes</h2><p>Only shared inventory and Activity will change.</p><label>Reason<input id="csvReason" required maxlength="160"></label><div style="max-height:45vh;overflow:auto">'+list.map(x=>'<article class="csvCard"><strong>'+esc(x.sku)+' · '+esc(x.location)+'</strong><small>'+esc(x.description)+'</small><b>'+(x.version?x.before:'New')+' → '+(x.before+x.delta)+'</b></article>').join('')+'</div><p id="csvError" role="alert"></p><button class="primary" id="csvSave">Save '+list.length+' to inventory</button><button class="link" id="csvEdit">Edit choices</button>')
   $('csvEdit').onclick=()=>{sheet.replaceChildren(saved);sheet.scrollTop=0}
   const save=$('csvSave'),err=$('csvError')
   save.onclick=async()=>{
    if(saving||session!==epoch||!canCreate()||save.disabled)return
+   if(!$('csvReason').value.trim()){err.textContent='Enter a reason for this import.';return}
    saving=true
    save.disabled=$('csvEdit').disabled=$('done').disabled=true
    save.textContent='Saving…'
    const cancel=sheet.oncancel;sheet.oncancel=e=>e.preventDefault()
    try{
-    const p=list.map(({before,...x})=>({...x,request:crypto.randomUUID()}))
+    const p=list.map(({before,...x})=>({...x,reason:$('csvReason').value.trim(),request:crypto.randomUUID()}))
     const {data:res,error}=await sb.rpc('parts_csv_v1',{p}).abortSignal(AbortSignal.timeout(45000))
     if(error)throw error
     if(!res?.ok||res.count!==list.length)throw Error()

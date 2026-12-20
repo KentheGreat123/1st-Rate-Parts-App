@@ -68,7 +68,7 @@ window.liveFrame=(id,kind,value,angle)=>{
  }
  endReader()
  if(kind!=='code'||!value||value.length>64||value.includes('//')||!/^[A-Za-z0-9][A-Za-z0-9 ._+/#-]*$/.test(value)){
-  note.textContent='Camera unavailable. Type the number below.'
+  note.textContent=field.id==='useBarcode'?'Check the label and camera permission, then restart the camera.':'Camera unavailable. Type the number below.'
  }else{
   if(field.id==='offlineQuery'){
    field.value=value;box.hidden=true;field.oninput();return
