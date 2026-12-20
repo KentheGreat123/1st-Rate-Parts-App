@@ -17,7 +17,7 @@ function addEmployee(d={},i=0,origin=memberNames){
  const {data:v,error}=await sb.functions.invoke('hq-invite',{body:d})
  if(!root.isConnected)return
  if(error||!['sent','existing'].includes(v?.status))throw Error()
- root.textContent=v.status==='existing'?'Existing account approved. Sign in to HQ within 24 hours.':'Invitation sent. Copy the invitation link into Accept invitation on the HQ sign-in screen.'
+ root.textContent=v.status==='existing'?'Existing account approved. Sign in to HQ within 24 hours.':'Invitation sent. Tap Join in the email on the employee’s Android phone within 24 hours.'
  verified()
  }catch{if(root.isConnected)root.textContent='Invitation unconfirmed. Check Team members for an existing or pending account before retrying.'}
  });send.className='primary'

@@ -47,6 +47,7 @@
   "src/shared/members.js",
   "src/inventory/places.js",
   "src/settings/feedback.js",
+  "src/settings/push.js",
   "src/settings/preferences.js",
   "src/tools/equipment.js",
   "src/settings/idle.js",

@@ -16,7 +16,7 @@ async function loadOptions(force=false){
  try{
  const v=await prefsRPC({op:'read'})
  if(ticket!==prefGeneration||!v.my||!v.team)return
- optionsHQ=v;applyOptions();return true
+ optionsHQ=v;applyOptions();pushHQ.sync();return true
  }catch{}finally{if(ticket===prefGeneration)prefBusy=false}
 }
 function optionActions(){
@@ -72,7 +72,7 @@ function alertEntries(){
  if(kind==='Task'&&!hqActive(x))continue
  if(kind==='Task'&&x.details.due&&new Date(x.details.due+'T00:00:00').getTime()>Date.now()+86400000)continue
  if(kind!=='Task'&&(x.actor!==user.id||Date.now()-Date.parse(x.stamp)>7*86400000))continue
- if(kind==='Task'&&x.actor!==user.id&&String(x.details.owner||'').toLowerCase()!==String($('user').dataset.first||'').toLowerCase())continue
+ if(kind==='Task'&&x.actor!==user.id&&(x.details.assignee?x.details.assignee!==user.id:String(x.details.owner||'').toLowerCase()!==String($('user').dataset.first||'').toLowerCase()))continue
  a.push([kind+' · '+x.details.name+' · '+(x.details.due||x.stage),()=>hqList(hqActive(x)?kind:'Closed'),x.id+x.stage])
  }
  if(p.tools!==false)for(const x of optionsHQ?.dates||[])a.push([x.name+' · Due '+toolDate(x.due),()=>hubGo('tools'),x.tag+x.due])
@@ -143,10 +143,11 @@ async function optionPage(mode,origin=personalHQ){
  }
  all.onchange=render;render()
  }
+ pushHQ.controls(root,p)
  const phone=settingToggle(root,'Phone alerts while HQ is running',p,'phone',false)
  phone.addEventListener('change',()=>{if(phone.checked)window.PartsShortcut?.command('notifications')})
- settingToggle(root,'One daily summary instead of individual alerts',p,'digest',false)
- root.insertAdjacentHTML('beforeend','<small>See these in Inbox → Notifications. Phone alerts require notification permission and an active connection. Closed-app push is unavailable.</small>')
+ settingToggle(root,'One daily summary while HQ is running',p,'digest',false)
+ root.insertAdjacentHTML('beforeend','<small>See these in Inbox → Notifications. Phone alerts require notification permission and an active connection. Push uses separate categories above. Stock alerts follow your location settings.</small>')
  if(optionsHQ.team.notify===false)root.insertAdjacentHTML('beforeend','<small>The administrator has paused phone alerts.</small>')
  }else if(mode==='van'){
  p.van=hqVan()
@@ -159,7 +160,7 @@ async function optionPage(mode,origin=personalHQ){
  }else{
  if(data.role!=='admin')return
  settingToggle(root,'Allow phone alerts for the team',p,'notify')
- settingToggle(root,'Limit phone alerts to one daily summary',p,'digest',false)
+ settingToggle(root,'Limit in-app phone alerts to one daily summary',p,'digest',false)
  settingSelect(root,'Automatic sign-out',p,'idle',{'':'No timer',30:'30 minutes idle',240:'4 hours idle',shift:'End of shift · 7 pm local'})
  settingSelect(root,'Same-day run cutoff',p,'cutoff',{'':'None',12:'Noon',14:'2 pm',16:'4 pm'})
  const cap=document.createElement('label');cap.textContent='Flag orders above ($) for office review'
@@ -192,7 +193,7 @@ async function optionPage(mode,origin=personalHQ){
  if(!root.isConnected)return
  if(mode==='van')localStorage.setItem('hq.place.'+user.id,p.van)
  optionsHQ[shared?'team':'my']=p;optionsHQ[shared?'version':'rev']=v.rev
- alertLast='';applyOptions();origin();verified()
+ alertLast='';applyOptions();origin();verified();pushHQ.sync(true)
  }catch(e){if(root.isConnected){save.disabled=false;err.textContent=e.code==='P0001'?e.message:'Save unconfirmed. Reopen settings to check.'}}
  })
  save.className='primary'

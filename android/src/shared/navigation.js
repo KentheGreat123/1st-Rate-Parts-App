@@ -15,6 +15,7 @@ $('moreSheet').onclick=e=>{
  if(e.clientY<rect.top||e.clientX<rect.left||e.clientX>rect.right)closeMenu()
 }
 window.dismissPartsMenu=()=>{
+ if(joiningHQ)return true
  if(catalogHQ.back())return true; if(sheet.open){if(!sending&&!saving)closeSheet();return true}
  if(!$('moreSheet').open)return false
  closeMenu();return true

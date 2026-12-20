@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.firstrate.parts.estimates",
+      "sha256_cert_fingerprints": [
+        "6A:34:3A:4E:F2:DD:3E:78:CA:91:00:61:83:7A:E0:B3:DD:2D:1C:0C:20:6A:8A:FA:CC:0C:3A:94:C7:9B:5B:05"
+      ]
+    }
+  }
+]

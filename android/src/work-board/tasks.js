@@ -17,7 +17,7 @@ function hqList(k){
  const d=x.details
  if(d.supplier&&d.supplier!==supplier){supplier=d.supplier;sheet.insertAdjacentHTML('beforeend','<h3>'+esc(supplier)+'</h3>')}
  const a=document.createElement('article');sheet.append(a)
- a.innerHTML='<small>'+esc(x.kind+' · '+x.stage+' · '+new Date(x.stamp).toLocaleDateString())+'</small><strong>'+esc([d.qty&&d.qty+' ×',d.sku,d.name].filter(Boolean).join(' '))+'</strong>'+Object.entries(d).filter(([key,v])=>v&&!['name','sku','qty'].includes(key)).map(([key,v])=>'<small>'+esc(key+' · '+v)+'</small>').join('')
+ a.innerHTML='<small>'+esc(x.kind+' · '+x.stage+' · '+new Date(x.stamp).toLocaleDateString())+'</small><strong>'+esc([d.qty&&d.qty+' ×',d.sku,d.name].filter(Boolean).join(' '))+'</strong>'+Object.entries(d).filter(([key,v])=>v&&!['name','sku','qty','assignee'].includes(key)).map(([key,v])=>'<small>'+esc(key+' · '+v)+'</small>').join('')
  if(x.kind==='Order'&&Number(optionsHQ?.team.cap)>0&&(!d.quote||!Number.isFinite(+d.quote*d.qty+Number(d.freight||0))||+d.quote*d.qty+Number(d.freight||0)>Number(optionsHQ.team.cap)))a.insertAdjacentHTML('beforeend','<p class="alertDot">Office review · Check order total and threshold</p>')
  if(!hqActive(x)){if(x.kind==='Order'&&x.stage==='Done'&&canCreate())button(a,'Review stock',()=>hqPart({sku:d.sku,description:d.name}));continue}
  if(!canCreate()&&!(x.kind==='Task'&&canAdjust()))continue

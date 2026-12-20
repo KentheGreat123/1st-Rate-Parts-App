@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' version '9.4.1' }
+android {
+    namespace 'com.firstrate.parts.estimates'
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    defaultConfig {
+        applicationId 'com.firstrate.parts.estimates'
+        minSdk 26
+        targetSdk 36
+        versionCode 40
+        versionName '1.39'
+    }
+    buildTypes { release { minifyEnabled = true; shrinkResources = true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'keep.pro' } }
+    sourceSets.main {
+        manifest.srcFile 'AndroidManifest.xml'
+        java.srcDirs = ['native']
+        res.srcDirs = ['res']
+        assets.srcDirs = ['assets']
+    }
+}
+dependencies {
+    implementation files('zxing.jar')
+    implementation 'com.google.firebase:firebase-messaging:25.0.1'
+}
