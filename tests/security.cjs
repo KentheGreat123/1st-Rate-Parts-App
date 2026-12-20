@@ -34,9 +34,17 @@ async function run(){
  const call=(name,p)=>value('select public.parts_'+name+'($1::jsonb)',[JSON.stringify(p)])
  const change={op:'change',sku:'A',location:'VAN',description:'Part',delta:1,version:1,request:id(6),note:'count'}
  const ids=await Promise.all(tables.map(t=>value("select $1::regclass::oid",[t])))
+ await exec('set role anon')
+ await assert.rejects(call('live',{op:'read'}),/permission denied/)
+ await assert.rejects(value('select public.parts_release_v1()'),/permission denied/)
+ await exec("reset role; insert into public.parts_signal(uid) select uid from parts_hq.members")
+ await assert.rejects(exec("update parts_hq.android_release set download_url='https://invalid.example/fake.apk'"),/check constraint/)
  for(const i of [2,3,4,1,0]){
   await exec("reset role;set app.uid='"+id(i)+"';set role authenticated")
-  for(const t of ids){
+  assert.equal(await value("select uid from public.parts_signal"),id(i))
+  assert.equal(await value("select count(*)::int from public.parts_signal"),1)
+  for(const [index,t] of ids.entries()){
+   assert.equal(await value("select has_table_privilege($1::oid,'SELECT')",[t]),tables[index]==='public.parts_signal')
    for(const perm of ['INSERT','UPDATE','DELETE','TRUNCATE'])assert.equal(await value("select has_table_privilege($1::oid,$2)",[t,perm]),false)
   }
   assert.equal((await value("select public.parts_release_v1()"))?.version_code,i===4?undefined:39)
@@ -63,4 +71,3 @@ async function run(){
  console.log('Passed migration twice, 22 table ACLs, stock, catalog, gates, invitations, roles, private threads and releases')
 }
 run().catch(e=>{console.error(e.message,e.detail,e.where,e.stack.split('\n').slice(-2));process.exitCode=1})
-

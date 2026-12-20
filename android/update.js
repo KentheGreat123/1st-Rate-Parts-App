@@ -44,4 +44,3 @@ const checkHQRelease = (() => {
   if (sb.auth?.getSession) sb.auth.getSession().then(({data}) => { if (data?.session) check() }).catch(() => {})
   return check
 })()
-
