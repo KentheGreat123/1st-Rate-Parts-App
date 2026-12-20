@@ -10,6 +10,7 @@ function adminHQ(){
  bubbleChoice(stock,'Import inventory','Review CSV',()=>{hubGo('stock');$('csvOpen').click()})
  const people=bubbleGroup(root,'Team')
  if(admin){
+ bubbleChoice(work,'Service manuals','Upload or link PDF',manualLibrary.publish)
  bubbleChoice(people,'＋ Add employee','Invite by email',()=>addEmployee({},0,adminHQ))
  bubbleChoice(people,'Team members','Names & roles',memberNames)
  }

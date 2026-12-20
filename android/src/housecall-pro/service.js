@@ -6,6 +6,7 @@ async function load(body, target, done) {
       body: { ...body, company: company?.id },
     });
     if (ticket !== generation || !target.isConnected) return;
+    if ([401,403].includes(error?.context?.status)) { target.textContent="Access denied. Sign in with the authorized administrator account."; return }
     if (error || !r) throw Error();
     if (r.error) {
       target.textContent = r.error;

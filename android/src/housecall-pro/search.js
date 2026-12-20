@@ -15,7 +15,7 @@ function search(item = null) {
  if(item instanceof Event)item=null
  const panel=item?$('estimatePicker'):area
  const methods={lookup:'Estimate number',customers:'Customer name or address',estimate:'Internal HCP estimate ID'}
- const answers={lookup:item?.direct?'1614':'',customers:'',estimate:''}
+ const answers={lookup:'',customers:'',estimate:''}
  panel.innerHTML='<form id="lookup"><section id="method"><small class="stepCount">Estimate lookup</small><h2>How do you want to search?</h2><div id="choices"></div></section><section id="query" hidden><label><span id="ask"></span><input required id="term" maxlength="100" autocomplete="off" enterkeyhint="search"></label><small id="hint"></small><button class="primary">Search</button><button type="button" class="link" id="methodBack">Back</button></section></form><div id="results" aria-live="polite"></div>'
  const form=$('lookup'),term=$('term'),results=$('results'),method=$('method'),query=$('query')
  let mode='lookup'
@@ -29,7 +29,7 @@ function search(item = null) {
   mode=key;reset('query')
   $('ask').textContent=methods[key]
   term.value=answers[key]
-  $('hint').textContent={lookup:'Checks the 75 most recent estimates.',customers:'Choose a customer to see their estimates.',estimate:'Use the internal ID from Housecall Pro.'}[mode]
+  $('hint').textContent={lookup:'Enter the estimate number. You can continue searching older records.',customers:'Choose a customer to see their estimates.',estimate:'Use the internal ID from Housecall Pro.'}[mode]
   if(!term.value)term.focus()
  }
  form.ask=ask
@@ -46,7 +46,7 @@ function search(item = null) {
   answers[mode]=value
   let op=mode
   if(op==='estimate'&&/^#?\d+$/.test(value))op='lookup'
-  const number=value.replace(/^(?:estimate\s*)?#?\s*/i,'')
+  const number=value.replace(/^(?:estimate\s+)?#?\s*/i,'')
   if(!value||(op==='lookup'&&!/^[A-Za-z0-9_-]{1,50}$/.test(number))){
    term.setCustomValidity('Check your search and try again.');term.reportValidity();return
   }
@@ -155,17 +155,13 @@ function show(body, back, item = null) {
     if (!r.rows.length)
       list.append(
         body.op === "lookup"
-          ? "No match in the estimates checked."
+          ? r.more ? "No match in this group." : "Estimate not found. Check the number or search by customer."
           : customers
             ? "No matching customers."
             : "No estimates on this page.",
       );
     if (body.op === "lookup") {
-      if (r.more)
-        list.insertAdjacentHTML(
-          "beforeend",
-          "<small>Older estimates may exist.</small>",
-        );
+      if (r.more && r.nextPage) button(list, "Search older estimates", () => show({...body,page:r.nextPage},reload,item)).className="primary";
       button(list, "Search by customer instead", () => {
         $("lookup").ask("customers");
       }).className = "link";

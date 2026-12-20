@@ -37,6 +37,7 @@
   "src/housecall-pro/job-actions.js",
   "src/home/fields.js",
   "src/diagrams/manual.js",
+  "src/diagrams/library.js",
   "src/diagrams/catalog.js",
   "src/shared/workspace.js",
   "src/home/chip.js",

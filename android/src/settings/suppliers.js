@@ -15,7 +15,7 @@ function settingsView() {
  '<article><strong>Supplier links</strong><small>Show on part pages. Prices are entered manually.</small>'+
  '<label>Encompass<input role="switch" type="checkbox" id="showSupplier"></label><small id="saved" role="status"></small>'+
  '<label>Marcone<input role="switch" type="checkbox" id="showMarcone"></label><small id="marSaved" role="status"></small></article>'+
- '<article><div class="row"><strong>Housecall Pro</strong><button id="testHcp" aria-label="Test Housecall Pro connection">Test</button></div><small>Live additions to estimate 1614 only.</small><div id="testResult" role="status"></div></article>'+
+ '<article><div class="row"><strong>Housecall Pro</strong><button id="testHcp" aria-label="Test Housecall Pro connection">Test</button></div><small>Open estimates · confirmation required.</small><div id="testResult" role="status"></div></article>'+
  '<article><details><summary>Cart &amp; pricing</summary><small>Enter cost and retail for standard parts. American Home Shield uses $0 for both. The cart is temporary and does not place supplier orders.</small></details></article>'+
  '<article><details><summary>Floating bubble</summary><small>Return to HQ from other apps.</small><button id="jumperToggle"></button> <button id="tryBubble" hidden>Test bubble</button><small id="jumperHint" role="status"></small></details></article>'+
  '<article><details><summary>Account</summary><strong>'+esc(user.email)+'</strong><small id="connectionInfo"></small><div class="row"><button id="accountRefresh">Refresh</button><button id="accountOut">Sign out</button></div></details></article>'+

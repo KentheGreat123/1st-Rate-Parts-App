@@ -1,6 +1,6 @@
 const catalogHQ=(()=>{
  const norm=x=>String(x||'').trim().toUpperCase().replace(/\s+/g,'')
- const adapters=[{name:'Whirlpool',lookup:key=>[whirlpoolHQ].filter(c=>key.length>=5&&c.model.number.startsWith(key))}]
+ const adapters=[{name:'Local catalog',lookup:key=>localCatalogs.filter(c=>key.length>=5&&c.model.number.startsWith(key))}]
  const selected=new Map()
  let current=null,book=null,position=null,ticket=0
  const errors={401:'Sign in again to access this catalog.',403:'This account has no catalog access.',429:'The provider is busy. Try again later.'}
@@ -9,14 +9,28 @@ const catalogHQ=(()=>{
   const r=hubTitle(title,back);r.className='catalogHQ'
   return r
  }
- async function lookup(raw,otherwise=()=>repairHQ(raw),page){
-  const key=norm(raw),n=++ticket
+ async function lookup(raw,otherwise=()=>repairHQ(raw),page,manual){
+  const key=norm(raw),n=++ticket,originTab=tab,originView=sheet.firstChild
   if(!key||key.length>64)return otherwise()
   const results=[],warnings=[]
   for(const provider of adapters){
    try{results.push(...await provider.lookup(key))}catch(e){warnings.push(errors[e.status]||provider.name+' unavailable.')}
   }
-  if(ticket!==n||!data)return
+  let docs=[],unavailable=false
+  try{if(!navigator.onLine)throw Error();docs=await manualLibrary.search(key);if(!Array.isArray(docs))throw Error()}
+  catch{docs=[];unavailable=true}
+  if(ticket!==n||!data||tab!==originTab||sheet.firstChild!==originView)return
+  const back=()=>lookup(raw,otherwise)
+  if(manual&&docs.some(d=>d.id===manual))return openManual(docs.find(d=>d.id===manual),back,page)
+  if(docs.length&&(!page||manual)){
+   reset()
+   const list=root('Service manuals')
+   list.textContent='Choose the model and revision printed on the appliance.'
+   for(const d of docs)tile(list,d.brand+' · '+d.model,d.title,()=>openManual(d,back))
+   for(const c of results)tile(list,c.model.number,'Interactive parts list',()=>{reset();current=c;grid()})
+   hqBtn('Search repair history',otherwise)
+   return
+  }
   const exact=results.filter(c=>norm(c.model.number)===key)
   if(exact.length===1){
    if(current!==exact[0]){reset();current=exact[0]}
@@ -25,7 +39,7 @@ const catalogHQ=(()=>{
   }
   if(!results.length&&!warnings.length){
    await otherwise()
-   if($('repairForm'))$('repairForm').insertAdjacentHTML('beforebegin','<small>No verified breakdown for this exact model. Search repair history below.</small>')
+   if(unavailable&&$('repairForm'))$('repairForm').insertAdjacentHTML('beforebegin','<small>Manual library unavailable. Check your connection.</small>');else if($('repairForm'))$('repairForm').insertAdjacentHTML('beforebegin','<small>No verified breakdown for this exact model. Search repair history below.</small>')
    return
   }
   const r=root('Confirm the model')
@@ -33,6 +47,43 @@ const catalogHQ=(()=>{
   for(const c of exact.length?exact:results)tile(r,c.model.number,c.model.brand+' · '+c.model.type,()=>{reset();current=c;grid()})
   hqBtn('Search repair history',otherwise)
  }
+ async function openManual(row,back,start=1){
+  reset()
+  const n=ticket,r=root(row.title,['Manuals',back])
+  r.textContent='Opening PDF…'
+  try{
+   const file=await manualLibrary.fileFor(row)
+   if(n!==ticket||!r.isConnected)return
+   const doc=await manualLibrary.reader(file)
+   if(n!==ticket||!r.isConnected){doc.dispose();return}
+   book=doc
+   r.innerHTML='<small></small><div class="drawingStage" tabindex="0"><div class="paper"></div></div><div class="drawingBar"></div><form class="row"><button type="button">Previous</button><label>Page<input type="number" required min="1" inputmode="numeric"></label><button>Go</button><button type="button">Next</button></form><p role="status"></p>'
+   const stage=r.querySelector('.drawingStage'),layer=stage.firstChild,bar=r.querySelector('.drawingBar')
+   const form=r.querySelector('form'),input=form.querySelector('input'),[prev,go,next]=form.querySelectorAll('button'),status=r.lastChild
+   r.firstChild.textContent=row.brand+' · '+row.model+' · '+doc.pages+' pages'
+   input.max=doc.pages
+   const zoom=transform(stage,layer)
+   for(const [label,f] of [['−',.75],['Fit',.01],['+',1.5]])button(bar,label,()=>zoom(f))
+   let page=1,busy=false
+   async function draw(num){
+    if(busy||!Number.isInteger(num)||num<1||num>doc.pages)return
+    busy=true;input.value=num;status.textContent='Loading page…'
+    prev.disabled=next.disabled=go.disabled=true
+    try{
+     const canvas=await doc.render(num,2600)
+     if(n!==ticket||!r.isConnected)return
+     page=num;position={number:row.model,manual:row.id,page}
+     layer.replaceChildren(canvas);layer.style.aspectRatio=canvas.width+'/'+canvas.height;zoom(.01)
+     status.textContent='Page '+num+' of '+doc.pages
+    }catch{input.value=page;status.textContent='Page unavailable. Try another page.'}
+    finally{busy=false;go.disabled=false;prev.disabled=page===1;next.disabled=page===doc.pages}
+   }
+   prev.onclick=()=>draw(page-1);next.onclick=()=>draw(page+1)
+   form.onsubmit=e=>{e.preventDefault();draw(Number(input.value))}
+   await draw(start>0&&start<=doc.pages?start:1)
+  }catch{if(n===ticket)r.textContent='Unable to open this PDF. Check your connection or ask the office to check the file.'}
+ }
+
  function grid(){
   const {model,diagrams,images}=current
   position={number:model.number}
@@ -47,18 +98,17 @@ const catalogHQ=(()=>{
  function attach(container,d){
   const input=document.createElement('input');input.type='file';input.accept='application/pdf';input.hidden=true
   const status=document.createElement('small');status.setAttribute('role','status')
-  status.textContent='Open an authorized copy of W10832209 Rev. A on this device. The PDF stays in memory until sign-out or restart.'
+  status.textContent='Open an authorized copy of '+current.model.source.id+' on this device. The PDF stays in memory until sign-out or restart.'
   container.append(status,input)
-  const choose=button(container,'Open Whirlpool PDF',()=>input.click())
+  const choose=button(container,'Open matching PDF',()=>input.click())
   input.onchange=async()=>{
    if(!input.files.length)return
    const n=++ticket;choose.disabled=true;status.textContent='Checking model and assembly pages…'
    try{
-    if(!window.readServiceBook)await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='diagram-pdf.js';script.onload=resolve;script.onerror=reject;document.head.append(script)})
-    const next=await window.readServiceBook(input.files[0],current)
+    const next=await manualLibrary.reader(input.files[0],current)
     if(n!==ticket||!container.isConnected){next.dispose();return}
     book?.dispose();book=next;view(d)
-   }catch(e){status.textContent=/^(Choose|Use the|Page |PDF reader)/.test(e.message)?e.message:'Cannot verify this file. Choose an unlocked original Whirlpool PDF with searchable text.'}
+   }catch(e){status.textContent=/^(Choose|Use the|Page |PDF reader)/.test(e.message)?e.message:'Cannot verify this file. Choose an unlocked original PDF with searchable text.'}
    finally{input.value='';choose.disabled=false}
   }
  }
@@ -151,7 +201,7 @@ const catalogHQ=(()=>{
    bubbleChoice(actions,'Suppliers','Prices & stock',()=>offers(d,p))
    if(canAdjust()&&!p.discontinued)bubbleChoice(actions,'Parts request','Review order',()=>hqOpen(()=>hqCreate('Order',{...p,model:current.model.number})))
    if(data.role==='admin'&&!p.discontinued)bubbleChoice(actions,'Add to cart','Set cost & retail',()=>partView({...p,model:current.model.number}))
-   bubbleChoice(actions,'Add to job','Live writes off',()=>{const page=root('Add to job',['Selected parts',()=>basket(d)]);page.textContent='Job submissions are disabled. Only estimate 1614 is enabled for live material additions.';if(data.role==='admin')hqBtn('Prepare material',()=>partView({...p,model:current.model.number}))})
+   bubbleChoice(actions,'Add to job','Live writes off',()=>{const page=root('Add to job',['Selected parts',()=>basket(d)]);page.textContent='Job submissions are disabled. Use the cart to review materials for an open estimate.';if(data.role==='admin')hqBtn('Prepare material',()=>partView({...p,model:current.model.number}))})
    button(group,'Remove',()=>{selected.delete(p.sku);if(selected.size)basket(d);else view(d)}).className='link'
   }
  }
@@ -162,5 +212,5 @@ const catalogHQ=(()=>{
   for(const x of rows)tile(r,x.supplier,[x.availability||'Unknown',x.cost!=null?'Cost '+dollars(x.cost):'',x.list!=null?'List '+dollars(x.list):'',x.checkedAt].filter(Boolean).join(' '),()=>partHistory(p))
   if(linksEnabled()||marEnabled())hqBtn('Check supplier websites ↗',()=>homeLinks(p.sku,false))
  }
- return {lookup,reset,norm,register:a=>adapters.push(a),position:()=>$('hubBody')?.classList.contains('catalogHQ')&&sheet.open?position:null,resume:v=>lookup(v.number,()=>{},v.page),back:()=>{if(!$('hubBody')?.classList.contains('catalogHQ')||!sheet.open)return false;const b=sheet.querySelector('.assemblyGrid')?null:sheet.querySelector('.row .link');if(b)b.click();else closeSheet();return true}}
+ return {lookup,reset,norm,register:a=>adapters.push(a),position:()=>$('hubBody')?.classList.contains('catalogHQ')&&sheet.open?position:null,resume:v=>lookup(v.number,()=>repairHQ(v.number),v.page,v.manual),back:()=>{if(!$('hubBody')?.classList.contains('catalogHQ')||!sheet.open)return false;const b=sheet.querySelector('.assemblyGrid')?null:sheet.querySelector('.row .link');if(b)b.click();else closeSheet();return true}}
 })()

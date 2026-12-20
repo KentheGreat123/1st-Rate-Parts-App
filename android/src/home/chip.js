@@ -47,7 +47,7 @@ function chipGuide(){
  ['Settings','preferences sounds accounts',()=>hubGo('settings')]]
  if(canAdjust())routes.unshift(['Team chat','group message everyone',teamRoom])
  if(canCreate())routes.push(['Trucks & bins','vans storage locations',placeList],['Admin','employees staff team',adminHQ])
- if(data.role==='admin')routes.push(['Estimates','housecall pro 1614',()=>hubGo('estimates')])
+ if(data.role==='admin')routes.push(['Estimates','housecall pro estimate search',()=>hubGo('estimates')])
  function draw(){
   links.replaceChildren()
   const q=find.value.toLowerCase().split(/\W+/).filter(w=>w.length>1&&!['how','where','can','the','do','my','to','is','find','open','get','go','me'].includes(w))

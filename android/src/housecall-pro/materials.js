@@ -52,7 +52,7 @@ if(!editingLine&&canCreate()){
     cartButton.style.width = "100%";
     cartButton.insertAdjacentHTML(
       "afterend",
-      '<button type="submit" id="directEstimate" class="primary">Add to Estimate</button><button type="submit" id="directJob" style="width:100%">Use on job</button><small>Direct actions skip the cart. Only estimate 1614 allows a live addition. Job history saves in Parts only.</small>',
+      '<button type="submit" id="directEstimate" class="primary">Add to Estimate</button><button type="submit" id="directJob" style="width:100%">Use on job</button><small>Direct actions skip the cart. Confirm materials before changing an open estimate. Job history saves in Parts only.</small>',
     );
   }
   const unitField=$('measure')
@@ -151,6 +151,7 @@ function pickEstimate(item) {
   });
 }
 function askNumber(item, kind) {
+  if(kind==="estimates")return pickEstimate(item);
   const est = kind === "estimates";
   paint(
     "<p>" +
@@ -350,7 +351,7 @@ function showCart() {
       "</strong><p>Total cost " +
       dollars(cart.items.reduce((s, x) => s + lineCents(x.unitCost,x.qty), 0)) +
       "</p></article>" +
-      '<p class="note">Cart only. To send to estimate 1614, choose tax treatment and tap Add to Estimate, then confirm. Stock stays unchanged.</p><button class="primary" id="more">Keep adding parts</button>',
+      '<p class="note">Cart only. To send to the selected estimate, choose tax treatment and tap Add to Estimate, then confirm. Stock stays unchanged.</p><button class="primary" id="more">Keep adding parts</button>',
   );
   sheet.querySelectorAll("[data-editline]").forEach(
     (b) =>

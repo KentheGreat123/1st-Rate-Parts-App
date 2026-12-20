@@ -1,3 +1,4 @@
+const validEstimateNumber = value => /^[A-Za-z0-9_-]{1,50}$/.test(String(value??""))
 let sending = false;
 function directReview(order) {
   const {
@@ -5,7 +6,7 @@ function directReview(order) {
     items: [item],
   } = order;
   const eligible =
-    target.kind === "estimates" && String(target.number) === "1614";
+    target.kind === "estimates" && validEstimateNumber(target.number);
   paint(
     "<h2>" +
       (target.kind==="jobs"?"Review job use":eligible ? "Review one part" : "Read-only review") +
@@ -20,7 +21,7 @@ function directReview(order) {
       "</p><small>Your cart is unchanged.</small></article>" +
       (target.kind==="jobs"?"<p>"+esc([item.model,item.symptom,outcomes[item.outcome]].filter(Boolean).join(" · "))+"</p>":eligible
         ? ""
-        : "<p>This record cannot be changed. Only estimate 1614 is enabled.</p>") +
+        : "<p>This record cannot be changed. Select a valid estimate.</p>") +
       '<button id="more" class="link">Choose another record</button><button id="editDirect" class="link">Edit part</button>',
   );
   action("more", () =>
@@ -35,12 +36,13 @@ function directReview(order) {
 function offerPilot(order = cart, direct = false) {
   if (
     order.target.kind !== "estimates" ||
-    String(order.target.number) !== "1614"
+    !validEstimateNumber(order.target.number)
   )
     return;
+  const number = String(order.target.number);
   const wrap = document.createElement("article");
   wrap.innerHTML =
-    '<strong>Estimate 1614</strong><p>Check the existing lines and confirm your new materials on the next screen.</p><form id="taxForm">' +
+    '<strong>Estimate '+esc(number)+'</strong><p>Check the existing lines and confirm your new materials on the next screen.</p><form id="taxForm">' +
     order.items
       .map(
         (x, i) =>
@@ -59,7 +61,7 @@ function offerPilot(order = cart, direct = false) {
   function blocked(reason) {
     const saved = document.createDocumentFragment();
     while (sheet.firstChild) saved.append(sheet.firstChild);
-    paint('<h2>Nothing added to estimate 1614</h2><article role="alert" style="border-left:5px solid #dc8628"><strong>Option check failed</strong><p id="why"></p></article><button class="primary" id="backCheck">Back to review</button>');
+    paint('<h2>Nothing added to estimate '+esc(number)+'</h2><article role="alert" style="border-left:5px solid #dc8628"><strong>Option check failed</strong><p id="why"></p></article><button class="primary" id="backCheck">Back to review</button>');
     $("why").textContent = reason;
     $("backCheck").onclick = () => {
       sheet.replaceChildren(saved);
@@ -93,7 +95,7 @@ function offerPilot(order = cart, direct = false) {
       form = e.target;
     const controls = [...sheet.querySelectorAll("select,button")];
     controls.forEach((b) => (b.disabled = true));
-    review.textContent = "Checking estimate 1614…";
+    review.textContent = "Checking estimate " + number + "…";
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 35000);
     try {
@@ -111,7 +113,7 @@ function offerPilot(order = cart, direct = false) {
         !r.ticket ||
         r.target.estimate !== target.id ||
         r.target.option !== target.option.id ||
-        r.target.number !== "1614" ||
+        r.target.number !== number ||
         r.target.address !== target.address ||
         r.lines.length !== payload.items.length
       )
@@ -119,7 +121,7 @@ function offerPilot(order = cart, direct = false) {
       finalReview(payload, r, order, direct);
     } catch {
       if (ticket === sequence && form.isConnected)
-        blocked(controller.signal.aborted ? "The check timed out. Check your connection and try again." : "Could not verify the estimate or option. Look up estimate 1614 again.");
+        blocked(controller.signal.aborted ? "The check timed out. Check your connection and try again." : "Could not verify the estimate or option. Look up the estimate again.");
     } finally {
       clearTimeout(timer);
       review.textContent = "Add to Estimate";
@@ -150,10 +152,12 @@ function partNumberHelp(payload,r){
  sheet.append(area)
 }
 function finalReview(payload, r, order, direct) {
+  const number = String(payload.number);
+  if (!validEstimateNumber(number) || r.target.number!==number) return;
   const sum = (k) =>
     r.lines.reduce((total, line) => total + lineCents(line[k],line.quantity), 0);
   paint(
-    "<h2>Confirm estimate 1614</h2>" +
+    "<h2>Confirm estimate " + esc(number) + "</h2>" +
       destination(order.target) +
       "<small>Confirm within five minutes. Please avoid editing this option elsewhere.</small>" +
       "<p>HCP may leave Part number blank. You can copy it after saving.</p><h3>Already on this option</h3>" +
@@ -183,16 +187,16 @@ function finalReview(payload, r, order, direct) {
       dollars(sum("unit_price")) +
       "</strong></p></article>" +
       "<p>Housecall Pro will receive the existing lines with their current details plus the new materials. This does not order parts or adjust stock.</p>" +
-      '<p class="note">The Price Book link may leave the material’s Part number blank. Check that field in Housecall Pro after saving.</p><form id="finalForm"><label>Type 1614 to confirm<input required pattern="1614" inputmode="numeric" autocomplete="off" id="verifyNumber"></label><button id="sendPilot" class="primary" disabled>Confirm and add to estimate 1614</button></form><button id="cancelPilot" class="link">Back to cart</button><p role="status" id="sending"></p>',
+      '<p class="note">The Price Book link may leave the material’s Part number blank. Check that field in Housecall Pro after saving.</p><form id="finalForm"><label>Type '+esc(number)+' to confirm<input required autocapitalize="off" spellcheck="false" autocomplete="off" id="verifyNumber"></label><button id="sendPilot" class="primary" disabled>Confirm and add to estimate '+esc(number)+'</button></form><button id="cancelPilot" class="link">Back to cart</button><p role="status" id="sending"></p>',
   );
   if (direct) $("cancelPilot").textContent = "Back to part review";
   action("cancelPilot", direct ? () => directReview(order) : showCart);
   $("verifyNumber").oninput = () => {
-    $("sendPilot").disabled = $("verifyNumber").value !== "1614";
+    $("sendPilot").disabled = $("verifyNumber").value !== number;
   };
   $("finalForm").onsubmit = async (e) => {
     e.preventDefault();
-    if (sending || $("verifyNumber").value !== "1614") return;
+    if (sending || $("verifyNumber").value !== number) return;
     sending = true;
     const form = e.target;
     sheet.oncancel = (e) => e.preventDefault();
@@ -218,7 +222,7 @@ function finalReview(payload, r, order, direct) {
       paint(
         "<h2>Material added</h2><p>" +
           receipt.count +
-          " material line(s) added to estimate 1614 · " +
+          " material line(s) added to estimate " + esc(number) + " · " +
           esc(r.target.name) +
           "</p><small>Receipt " +
           esc(r.ticket) +

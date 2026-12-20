@@ -1,0 +1,42 @@
+[
+  {
+    "model": {
+      "number": "WTW5000DW1",
+      "brand": "Whirlpool",
+      "type": "Top-load washer",
+      "description": "White automatic washer",
+      "source": {
+        "id": "W10832209-A",
+        "provider": "Whirlpool",
+        "revision": "A",
+        "published": "2015-08-27",
+        "checkedAt": "2026-12-19",
+        "cacheArtwork": false,
+        "pages": 10,
+        "cover": "W10832209REV.A"
+      }
+    },
+    "sections": [
+      [
+        2,
+        "Top & cabinet",
+        "1 W10682737 Installation guide\n1 W10740624 Service sheet\n1 W10783951 Owner handbook\n1 W10063044 Energy label\n1 W10783949 Quick guide\n2 W10768768 White washer top\n3 W10027624 White lid\n4 9724509 Lid stop\n5 9740848 Screw\n6 91770 Left lid hinge\n6 54583 Right lid hinge\n7 W10119872 Screw\n8 W10714899 White lock strike\n9 W10273971 Screw\n10 W10192089 Bleach cup\n11 W10688364 Cushion\n12 21258 Hinge bearing\n13 90016 Wiring clip\n14 W10682535 Lid latch\n15 8281163 Stainless screw\n16 W10339879 Cable fastener\n17 W10676680 White housing\n18 W10724131 Front channel\n19 W10512626 Rear cabinet brace\n20 1157158 Screw\n21 W10786886 Internal drain line\n22 W10687506 Adjustable foot\n23 W10612644 Back panel\n24 356138 Hose clamp\n25 W10142728 Screw\n26 W10648853 Wiring cover\n27 3400076 Screw\n28 W10684258 Hinge pad\n29 W10221546 External drain line\n30 W10280024 Drain elbow\n31 W10142630 Hose clamp\n32 8564458 Cushion"
+      ],
+      [
+        4,
+        "Console & water inlet",
+        "1 W10607406 Front console\n2 8536939 Spring retainer\n3 W10520782 Left console cap\n4 W10520780 Right console cap\n5 8312709 Console fastener\n6 W10803586 Main controller\n7 W10641340 Console back\n8 1157158 Screw\n9 W10285512 Temperature selector\n10 90767 Screw\n11 W10737739 Supply cord\n12 3400076 Screw\n13 W10576634 Timer dial\n14 W10576636 Control dial\n15 W10285518 Five-position selector\n16 W10694680 Upper wiring\n17 W10701459 Fill valve assembly\n18 W10678671 Valve wiring\n19 W10596298 Start button\n20 W10598040 Button grommet\n21 W10285511 Two-position selector\n22 W10786100 Jumper wiring"
+      ],
+      [
+        6,
+        "Basket & tub",
+        "1 W10609549 Washplate cap\n2 W10625252 Screw\n3 W10005430 Wire clamp\n4 W10578859 Tub rim\n5 8533943 Screw\n6 W10609476 Washplate\n7 8533953 Screw\n8 W10396887 Basket hub\n9 W10402178 Drive retainer\n10 W10267532 Cable fastener\n11 W10586077 Inner basket\n12 W10512161 Outer tub\n13 W10236981 Pressure tube\n14 W10215093 Pump filter\n15 8533928 Stainless screw\n16 W10748956 Suspension dampers\n17 W10583768 Suspension ball set\n18 W10256551 Upper bushing set\n19 W10777952 Lower wiring"
+      ],
+      [
+        8,
+        "Gearcase, motor & pump",
+        "1 W10727777 Drain pump\n2 W10004910 Screw\n3 W10763259 Pump inlet hose\n4 8317496 Hose clamp\n5 W10006481 Transmission\n6 W10249633 Screw\n7 W10006487 Drive motor\n8 W10094780 Screw\n9 W10721967 Splutch\n10 W10604214 Nut\n11 W10006384 Drive belt\n12 W10597177 Shifter\n13 9741052 Screw\n14 W10625046 Run capacitor\n15 357640 Screw\n16 W10427633 Pulley guard\n17 W10637932 Heat guard"
+      ]
+    ]
+  }
+]

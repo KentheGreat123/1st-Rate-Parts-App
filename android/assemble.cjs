@@ -13,7 +13,7 @@ function source() {
     .filter(f=>f.endsWith('.js')).map(f=>'src/'+f.replaceAll('\\','/')).concat('update.js')
   if (new Set(files).size !== files.length || actual.sort().join() !== files.sort().join())
     throw Error('Check for missing or duplicate entries in android/order.json')
-  const app = order.map(read).join('\n')
+  const app = order.map(read).join('\n').replace('__HQ_CATALOGS__',()=>JSON.stringify(require('./data/catalog.json')))
   const greeting = read('src/home/greeting.js')
   for (const script of [app,greeting]) {
     if (/<\/script/i.test(script)) throw Error('Unsafe inline script boundary')
@@ -32,7 +32,7 @@ function assemble(html) {
   if (!config || !old.includes('function readInventoryCsv(') || !old.includes('function showChip('))
     throw Error('Expected an existing HQ build with client configuration')
   const script = app.replaceAll('__HQ_ORIGIN__',config[1]).replaceAll('__HQ_PUBLIC_CLIENT__',config[2])
-  return html.slice(0,offset)+'\n'+script+'</script>\n<script>\n'+greeting+html.slice(end)
+  return html.slice(0,offset).replace(/HCP pilot limited to estimate [0-9]+/g,"HCP estimates")+'\n'+script+'</script>\n<script>\n'+greeting+html.slice(end)
 }
 module.exports={assemble,source}
 if (require.main===module) {
@@ -45,6 +45,7 @@ if (require.main===module) {
     console.log('All nonblank lines identical in the original and assembled app')
   } else {
     if (!fs.readFileSync('Main.java','utf8').includes('"HQRelease"')) throw Error('Run apply.cjs first')
+    require('./pdf/build.cjs')
     fs.writeFileSync(file,result)
   }
 }
